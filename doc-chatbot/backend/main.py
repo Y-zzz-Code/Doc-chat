@@ -12,13 +12,11 @@ load_dotenv()
 
 app = FastAPI()
 
-# CORS: set ALLOWED_ORIGINS env var as comma-separated list in production
-# e.g. "https://your-app.vercel.app,http://localhost:3000"
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
-
+# Allows localhost + ANY vercel.app subdomain (no more CORS issues on redeploy)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
+    allow_origins=["http://localhost:3000"],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -27,7 +25,6 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 MODEL = "llama-3.3-70b-versatile"
 
-# In-memory document store (resets on server restart)
 documents: dict[str, str] = {}
 
 
